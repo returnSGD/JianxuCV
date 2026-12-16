@@ -1,0 +1,72 @@
+name: Windows release
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish Windows x64
+        shell: pwsh
+        run: |
+          dotnet publish JianxuCV.csproj -c Release -r win-x64 --self-contained true -o dist -p:Version=1.0.$env:GITHUB_RUN_NUMBER
+          if ($LASTEXITCODE) { throw "dotnet publish failed" }
+      - name: Launch editor and verify PDF export
+        shell: pwsh
+        run: |
+          $app = Start-Process ./dist/JianxuCV.exe -ArgumentList '--smoke-test' -PassThru -WindowStyle Hidden
+          if (!$app.WaitForExit(150000)) { throw "Editor startup timed out" }
+          if ($app.ExitCode -ne 0) {
+            if (Test-Path smoke-error.txt) { Get-Content smoke-error.txt }
+            throw "Editor smoke test failed"
+          }
+          $hash = (Get-FileHash ./dist/JianxuCV.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  JianxuCV.exe" | Set-Content ./dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JianxuCV-windows-x64
+          path: |
+            dist/JianxuCV.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: JianxuCV-windows-x64
+      - name: Publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          version="v1.0.$GITHUB_RUN_NUMBER"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "Already published $version"
+            exit 0
+          fi
+          gh release create "$version" JianxuCV.exe SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "简序 JianxuCV $version · Windows x64" --generate-notes

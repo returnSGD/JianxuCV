@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+smoke.pdf
+smoke-error.txt
+packages.lock.json
