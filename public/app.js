@@ -84,7 +84,7 @@ const kind=s=>/教育|学历/.test(s)?'edu':/工作|实习|实践/.test(s)?'work
 const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/==(.+?)==/g,'<mark>$1</mark>')
 function style(i,styles){
  const a=styles[i]
- return 'font:'+ (a.bold?700:400)+' '+a.size+'pt/'+a.line+' '+([1,2,3].includes(a.font)?'"Times New Roman",':'')+families[a.font]+',sans-serif'
+ return 'font:'+ (a.bold?700:400)+' '+a.size+'pt/'+a.line+' var(--western-prefix,) '+([1,2,3].includes(a.font)?'"Times New Roman",':'')+families[a.font]+',sans-serif'
 }
 function blocks(d,styles=state.styles){
  const [name,en,target,...contacts]=d.info
@@ -106,6 +106,7 @@ function blocks(d,styles=state.styles){
 function paper(t,config=state){
  const el=document.createElement('article')
  el.className='paper t'+t+' '+catalog[t].layout
+ el.classList.toggle('roman',config.roman===true)
  paint(el,colorsFor(t,config))
  return el
 }
@@ -265,11 +266,33 @@ function content(d){
  }).join('')+btn('section','＋ 添加模块','add')
 }
 const levels=['姓名','一级标题 · 模块','二级标题 · 条目','正文']
+const typeRanges=i=>[
+ ['size','字号',i?8:16,i?20:38,.5],
+ ['line','行距',1.1,2.2,.05]
+]
+function quickType(action,direction){
+ const next=state.styles.map((style,i)=>{
+  if(action==='font')return {...style,font:state.styles[3].font}
+  if(action==='bold')return i===1||i===2?{...style,bold:true}:style
+  const [key,,min,max,step]=typeRanges(i).find(([key])=>key===action)
+  const value=Number((style[key]+direction*step).toFixed(2))
+  return {...style,[key]:Math.min(max,Math.max(min,value))}
+ })
+ if(next.every((style,i)=>style[action]===state.styles[i][action])){
+  notify('当前排版无需调整或已达调节边界')
+  return
+ }
+ change(()=>state.styles=next)
+}
 function typography(){
- return levels.map((name,i)=>{
+ const roman=state.roman===true
+ return '<button type="button" class="roman-toggle soft" data-act="roman" aria-pressed="'+roman+'"><span>西文与数字使用新罗马<small>Times New Roman</small></span><b aria-hidden="true">'+(roman?'已开启':'开启')+'</b></button>'+
+ '<div class="type-tools">'+typeRanges(1).map(([key,title,,,step])=>
+ btn('quick:'+key+':-1',title+' −'+step,'soft')+btn('quick:'+key+':1',title+' +'+step,'soft')).join('')+
+ btn('quick:font','统一为正文字体','soft')+btn('quick:bold','两级标题加粗','soft')+'</div>'+levels.map((name,i)=>{
  const a=state.styles[i]
  return fold(i,'font',name,'<label class="wide">字体<select data-style="'+i+'.font">'+fonts.map((v,n)=>'<option value="'+n+'" '+(a.font===n?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
- [['size','字号 (pt)',i?8:16,i?20:38,.5],['line','行距',1.1,2.2,.05]].map(([k,t,min,max,step])=>'<label>'+t+' <output>'+a[k]+'</output><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+a[k]+'" data-style="'+i+'.'+k+'"></label>').join('')+
+ typeRanges(i).map(([k,t,min,max,step])=>'<label>'+t+(k==='size'?' (pt)':'')+' <output>'+a[k]+'</output><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+a[k]+'" data-style="'+i+'.'+k+'"></label>').join('')+
  '<label class="wide"><input style="display:inline;width:auto" type="checkbox" data-style="'+i+'.bold" '+(a.bold?'checked':'')+'> 加粗</label>')
  }).join('')+btn('reset','恢复模板默认排版','soft')
 }
@@ -372,7 +395,9 @@ panel.onclick=e=>{
  change(()=>{const x=list.splice(+n,1)[0];if(a!=='close')list.splice(j,0,x)})
  }
  if(a==='template')canvas.scrollTop=0
- if(a==='template'||a==='reset')change(()=>{if(p)state.t=+p;state.styles=defaults(state.t)})
+ if(a==='quick')quickType(p,Number(n))
+ if(a==='roman')change(()=>state.roman=state.roman!==true)
+ if(a==='template'||a==='reset')change(()=>{if(a==='reset')delete state.roman;if(p)state.t=+p;state.styles=defaults(state.t)})
  if(a==='config')settings()
  if(a==='run')generate(b)
 }
@@ -386,7 +411,7 @@ $('#file').onclick=()=>{
  $('[data-act=load]').onclick=()=>file.click()
  file.onchange=async()=>{try{
  const v=JSON.parse(await file.files[0].text());validate(v.d);validatePalette(v)
- if(!Array.isArray(v.styles)||v.styles.length!==4||!v.styles.every((x,i)=>Number.isInteger(x.font)&&fonts[x.font]&&typeof x.bold==='boolean'&&Number.isFinite(x.size)&&x.size>=(i?8:16)&&x.size<=(i?20:38)&&Number.isFinite(x.line)&&x.line>=1.1&&x.line<=2.2))throw Error('排版数据无效')
+ if(!Array.isArray(v.styles)||v.styles.length!==4||!v.styles.every((x,i)=>Number.isInteger(x.font)&&fonts[x.font]&&typeof x.bold==='boolean'&&typeRanges(i).every(([key,,min,max])=>Number.isFinite(x[key])&&x[key]>=min&&x[key]<=max)))throw Error('排版数据无效')
  dialog.close();change(()=>state=v);switchTab(0)
  }catch(e){alert(e.message)}}
  $('[data-act=demo]').onclick=()=>{dialog.close();fresh(sample)}
