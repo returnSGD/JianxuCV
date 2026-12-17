@@ -34,8 +34,8 @@ nav button[data-tab="5"] svg{stroke-width:2.1;stroke-linecap:round}
 .paper h1 span,.paper .contact,.paper .target small,.paper time{color:var(--muted)}
 .paper .contact,.paper .heading{border-color:var(--rule)}
 .paper .target,.paper .entry span{color:var(--role)}
-.paper .entry{color:var(--title);background:var(--tint);grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,auto)}
-.paper .entry>*{min-width:0;overflow-wrap:anywhere}.paper .entry time{max-width:160px}.paper .entry span{max-width:310px}
+.paper .entry{color:var(--title);background:var(--tint)}
+.paper .entry>*{min-width:0;overflow-wrap:anywhere}
 .paper .entry.c0{--role:var(--role0);--tint:var(--tint0)}
 .paper .entry.c1{--role:var(--role1);--tint:var(--tint1)}
 .paper .entry.c2{--role:var(--role2);--tint:var(--tint2)}
@@ -89,9 +89,6 @@ nav button[data-tab="5"] svg{stroke-width:2.1;stroke-linecap:round}
 .paper.flag .heading{border:0;padding:4px 10px;background:var(--tint);border-left:4px solid var(--accent)}
 .dates .contact{border-bottom:2px solid var(--accent)}
 .paper.dates .heading{border:0}
-.paper.dates .entry{grid-template-columns:123px 1fr auto}
-.dates .entry time{grid-area:1/1;align-self:center}
-.dates .copy{margin-left:135px}
 .dates .entry div{border-left:2px solid var(--role);padding-left:10px}
 .dates .entry span{font-weight:400}
 .paper.ornament .heading{justify-content:center;border:0;gap:12px}
@@ -106,7 +103,7 @@ nav button[data-tab="5"] svg{stroke-width:2.1;stroke-linecap:round}
 .numbered .target small{display:none}
 .paper.numbered .heading{border:none;gap:9px;padding:0}
 .numbered .heading:before{background:var(--accent);font:bold 11pt Arial;border-radius:5px;padding:5px 6px}
-.numbered .entry time,.stripe .entry time{background:var(--tint);border-radius:12px;padding:2px 8px}
+.numbered .entry time bdi,.stripe .entry time bdi{background:var(--tint);border-radius:12px;padding:2px 8px}
 .paper.seal h1{background:var(--accent);border-radius:4px;padding:10px 16px}
 .seal .bar h1 span{display:block;font-size:9pt;margin:3px 0 0;letter-spacing:3px}
 .seal .contact{border-bottom:3px double var(--accent)}
@@ -119,10 +116,7 @@ nav button[data-tab="5"] svg{stroke-width:2.1;stroke-linecap:round}
 .milestone .contact{border:0}
 .paper.milestone .heading{background:var(--tint);padding:4px 12px;border:0;gap:12px}
 .milestone .heading:before{font:12pt Georgia}
-.paper.milestone .entry{grid-template-columns:1fr auto;position:relative;margin-left:19px}
-.milestone .entry div{grid-area:1/1}
-.milestone .entry time{grid-area:1/2}
-.milestone .entry span{grid-area:2/1/3/3}
+.paper.milestone .entry{position:relative;margin-left:19px}
 .milestone .entry:before{content:'';position:absolute;top:6px;left:-18px;width:7px;height:7px;border-radius:50%;border:2px solid var(--role)}
 .milestone .copy{margin-left:19px}
 .finance .bar{border-top:4px solid var(--accent);border-bottom:1px solid var(--accent);padding:9px 0}
@@ -157,16 +151,17 @@ nav button[data-tab="5"] svg{stroke-width:2.1;stroke-linecap:round}
 .split>div{position:relative;height:100%;padding:10mm 8mm;min-width:0}
 .split .rail{width:31%;padding:11mm 6mm;background:var(--tint)}
 .split .primaryFlow{width:69%}
-.split .bar,.split .contact,.split .entry{display:block}
+.split .bar,.split .contact,.split .rail .entry{display:block}
+.split .primaryFlow .entry time{font-size:9pt}
+.paper.split .rail .entry:has(>time:not(:empty))>span{padding-right:0}
+.split .rail .entry time{text-align:left}
+.split .rail .entry time bdi{max-width:100%;margin:0}
 .split .bar h1 span,.split .target{display:block;text-align:left;margin:6px 0 0;font-size:11pt}
 .split .bar h1 span{font-size:10pt;letter-spacing:1.4px}
 .split .target small{display:none}
 .split .contact{font-size:8.5pt;border-bottom:1px solid var(--rule)}
 .split .contact span{display:block;margin:7px 0}
 .split .rail .entry>*{display:block;margin:3px 0}
-.split .primaryFlow .entry{display:grid;grid-template-columns:1fr auto}
-.split .primaryFlow .entry span{grid-area:2/1/3/3}
-.split .primaryFlow .entry time{grid-area:1/2}
 .split .primaryFlow .heading:first-child{margin-top:0}
 .split .rail .heading{border-bottom:1px solid var(--accent)}
 .split .rail .copy{padding:0;margin-top:12px}.paper.split .primaryFlow .entry{margin-top:16px}.paper.split .primaryFlow .copy{margin-top:6px}
@@ -193,8 +188,8 @@ nav button[data-tab="5"] svg{stroke-width:2.1;stroke-linecap:round}
 .native:is(.full,.compact) .target{background:var(--marker);border-radius:3px;color:var(--ink)}
 .paper.native .heading{padding:0 0 .8mm;margin:1.8mm 0 1.2mm;letter-spacing:.04em}
 .paper.native:is(.full,.grouped,.compact,.t27) .heading{color:var(--title)}
-.paper.native .entry{margin-top:1.6mm;padding:0 1.6mm;border-radius:1.2mm;grid-template-columns:42% 1fr auto;gap:2mm;box-shadow:0 0 0 .4mm var(--tint)}
-.paper.native .edu{background:none;padding:0;box-shadow:none;grid-template-columns:auto 1fr auto}
+.paper.native .entry{margin-top:1.6mm;padding:0 1.6mm;border-radius:1.2mm;box-shadow:0 0 0 .4mm var(--tint)}
+.paper.native .edu{background:none;box-shadow:none}
 .native .entry span{font-size:.88em}
 .native .entry time{font-size:.87em}
 .native .copy{margin-top:.3mm}
@@ -202,9 +197,65 @@ nav button[data-tab="5"] svg{stroke-width:2.1;stroke-linecap:round}
 .native .bullet{padding-left:3.6mm}
 .native .bullet:before{width:2.5px;height:2.5px}
 .native.compact .heading{padding-bottom:.6mm;margin:1.5mm 0 .9mm}
-.native.compact .entry{grid-template-columns:48% 1fr auto}
 .native.compact .copy{margin-top:.15mm}
 .native.compact .contact{font-size:8.5pt}
 .native.full .bar h1{font-weight:700}
 .native.grouped .target{color:var(--role)}
 @media print{.paper [data-id]{outline:0!important}}
+
+aside{container-type:inline-size}
+@container (min-width:510px){.cards,.swatches{grid-template-columns:repeat(auto-fill,minmax(154px,1fr))}}
+@container (max-width:300px){.segments button{flex-basis:21%}}
+.paper.aurora .bar{padding:18px 20px;border-left:6px solid var(--accent);background:linear-gradient(105deg,var(--tint),var(--paper))}
+.aurora .contact{border-bottom:2px solid var(--accent);padding:12px 2px}
+.paper.aurora .heading{border:none;gap:10px}
+.aurora .heading:after{content:'';height:5px;flex:1;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--tint) 25%,var(--paper))}
+.paper.aurora .entry{margin-top:6px}
+.folio .bar{display:block;text-align:center;border-top:3px double var(--accent);padding-top:10px}
+.folio h1 span{display:block;margin:0;font-size:10pt;letter-spacing:4px}
+.folio .target{text-align:center;font-size:11pt;margin-top:6px}
+.folio .target small,.folio .contact svg{display:none}
+.folio .contact{justify-content:center;padding-bottom:8px}
+.paper.folio .heading{justify-content:center;letter-spacing:.22em;border:0;gap:14px}
+.folio .heading:before,.folio .heading:after{content:'◆';font:7pt serif;color:var(--role)}
+.paper.folio .entry{border-bottom:1px dotted var(--rule);border-radius:0;padding-bottom:2px;margin-top:7px}
+.split.grove .rail{background:var(--paper);border-right:1px solid var(--rule);border-top:8px solid var(--accent)}
+.grove .rail .bar{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.paper.grove .rail .heading{border:none;letter-spacing:.12em}
+.paper.grove .primaryFlow .heading{padding:3px 9px;border:none;background:var(--tint);border-radius:0 14px 14px 0}
+.grove .primaryFlow .entry{border-bottom:1px solid var(--rule);border-radius:0}
+.tide .bar{padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.tide .contact{border:none;justify-content:space-between;padding-bottom:5px}
+.paper.tide .heading{border:none;padding:0;gap:10px}
+.tide .heading:before{content:attr(data-index);color:var(--reverse);background:var(--accent);font:700 10pt/28px Arial;text-align:center;width:28px;border-radius:50%}
+.paper.tide .entry,.paper.tide .copy{margin:0 0 0 13px;border-left:2px solid var(--rule);border-radius:0;padding:5px 0 0 23px}
+.paper.tide .entry{padding-top:10px}
+.tide .bullet:before{left:12px;top:1em}
+.ledger .bar{align-items:baseline;justify-content:start;border-bottom:2px solid var(--accent)}
+.ledger .target{margin-left:auto}
+.ledger .target small,.ledger .contact svg{display:none}
+.ledger .contact{justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--accent)}
+.paper.ledger .heading{border:none;border-left:8px double var(--accent);padding:0 0 0 8px;gap:12px}
+.ledger .heading:after{content:'';height:1px;background:var(--rule);flex:1}
+.paper.ledger .entry{background:var(--tint);padding:3px 7px;border-radius:0}
+.ledger .bullet:before{height:2px;width:6px;border-radius:0}
+.split.columnnote .rail{order:2;background:var(--tint);border-top:10px solid var(--accent)}
+.columnnote .rail .bar{border-bottom:3px double var(--role);padding-bottom:14px}
+.paper.columnnote .heading{border:none;gap:8px}
+.columnnote .primaryFlow .heading:before{content:attr(data-index);font:italic 14pt Georgia;color:var(--role)}
+.columnnote .primaryFlow .heading:after{content:'';height:1px;flex:1;background:var(--rule)}
+.paper.columnnote .primaryFlow .entry{margin-top:10px}
+.vermilion .bar{border-top:5px solid var(--accent);background:var(--tint);padding:13px 18px}
+.vermilion .contact{justify-content:center;border-color:var(--accent);padding:9px 0}
+.vermilion .contact svg{display:none}
+.paper.vermilion .heading{border-bottom:0;gap:8px;padding-bottom:0}
+.vermilion .heading:before{content:'';border:3px solid var(--accent);width:7px;height:7px}
+.vermilion .entry{border-bottom:1px solid var(--rule);border-radius:0}
+.trail .bar{border-left:4px solid var(--role);padding-left:16px}
+.trail .contact{border-bottom:1px solid var(--role);padding:10px 0}
+.paper.trail .heading{gap:10px;padding:0;border-bottom:none}
+.trail .heading:after{content:'';height:1px;flex:1;background:var(--rule)}
+.paper.trail .entry{padding:4px 10px;margin-left:20px;background:var(--tint);position:relative;border-radius:0}
+.trail .entry:before{content:'';position:absolute;left:-20px;top:9px;width:9px;height:9px;transform:rotate(45deg);background:var(--role)}
+.paper.trail .copy{margin:0 0 0 4px;padding:4px 0 0 25px;border-left:1px dashed var(--rule)}
+.trail .bullet:before{display:none}

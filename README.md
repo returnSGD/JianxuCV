@@ -6,7 +6,7 @@
 
 [下载 Windows x64 版](https://github.com/returnSGD/JianxuCV/releases/latest/download/JianxuCV.exe) · [版本与 SHA256 校验文件](https://github.com/returnSGD/JianxuCV/releases) · [网页端源码](https://github.com/returnSGD/JianxuCV-Web)
 
-Windows 10/11 x64 单文件应用。内置简历编辑器，支持 33 套模板、19 套配色、AI 整理、岗位 JD 微调与 PDF 打印。无需安装 .NET，需有 [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。程序未签名，请从本仓库 Releases 获取。桌面版与网页版草稿分开存储，可通过 JSON 备份迁移。
+Windows 10/11 x64 单文件应用。内置简历编辑器，支持 41 套模板、19 套配色、AI 整理、岗位 JD 微调与 PDF 打印。无需安装 .NET，需有 [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。程序未签名，请从本仓库 Releases 获取。桌面版与网页版草稿分开存储，可通过 JSON 备份迁移。
 
 ## 构建与发版
 
@@ -26,6 +26,14 @@ Windows 10/11 x64 单文件应用。内置简历编辑器，支持 33 套模板�
 
 ## 版式与配色
 
-- 「模板」有 20 套精选、9 套本地、4 套原版。单栏、双栏、时间轴是精选中的分类。点击卡片查看实际简历，缩略图只作首页构图参考，右侧显示实际分页。双栏将个人资料、教育、技能等放入侧栏，超出首页后按独立内容流转为全宽续页。缺少主栏或侧栏时回到单栏。
+- 「模板」有 28 套精选、9 套本地、4 套原版。单栏、双栏、时间轴是精选中的分类。点击卡片查看实际简历，缩略图只作首页构图参考，右侧显示实际分页。双栏将个人资料、教育、技能等放入侧栏，超出首页后按独立内容流转为全宽续页。缺少主栏或侧栏时回到单栏。
 - 「独立配色」提供 19 套方案。点击任一方案后，切换模板保留颜色。点「跟随模板」恢复当前模板的默认颜色并清除自定义值。切换方案同样会清除手动调整，可撤销。自定义配色随本地草稿和 JSON 备份保存。
 - 自定义可用色块或六位 HEX 输入。企业、科研、项目和开源可单独设岗位色及底纹。无背景的条目不会强制增加底纹，反白区域自动选黑白字。对比度按常用文字和底色组合估算，低于 4.5∶1 给出提示，仅作参考。打印前检查字形、对比度和断页。
+
+## 工作台与反馈
+
+桌面宽度下，拖动编辑栏右侧分隔条即可调整宽度，双击恢复默认。键盘聚焦分隔条后可用左右方向键调整，也可按 Enter 重置。宽度随当前设备保存。横排经历按 5∶5∶1 分列，窄侧栏保留竖排。
+
+新增极光、笺谱、松间、潮汐、墨线、蓝图侧记、朱笺和巡迹，可从「模板 → 新增」查看。
+
+联系作者 · [X @Sundayai_](https://x.com/Sundayai_) · [sunday.xu@ttcadvisory.com](mailto:sunday.xu@ttcadvisory.com)

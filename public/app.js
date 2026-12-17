@@ -89,7 +89,7 @@ function blocks(d,styles=state.styles){
  const k=kind(title)
  add(n+1,'heading',icon(k)+esc(title),1,true)
  items.forEach(x=>{
- if(x.title||x.role||x.date)add(n+1,'entry '+(k==='edu'?'edu':'c'+(/开源/.test(title)?3:/实验室|科研/.test(x.title+x.role)||/^(研究|科研|实验室)/.test(title)?1:k==='project'?2:0)),'<div>'+esc(x.title)+'</div><span>'+esc(x.role)+'</span><time>'+esc(x.date)+'</time>',2,!!x.body.trim())
+ if(x.title||x.role||x.date)add(n+1,'entry '+(k==='edu'?'edu':'c'+(/开源/.test(title)?3:/实验室|科研/.test(x.title+x.role)||/^(研究|科研|实验室)/.test(title)?1:k==='project'?2:0)),'<div>'+esc(x.title)+'</div><span>'+esc(x.role)+'</span><time>'+(x.date?'<bdi>'+esc(x.date)+'</bdi>':'')+'</time>',2,!!x.body.trim())
  const lines=x.body.split('\n').filter(v=>v.trim())
  lines.forEach(v=>add(n+1,'copy'+(lines.length>1?' bullet':''),rich(v),3,false,v))
  })
@@ -186,7 +186,51 @@ function pageNumber(){$('#count').textContent=Math.min(pages.children.length,1+M
 canvas.onscroll=pageNumber
 for(const [k,v] of Object.entries({plus:10,minus:-10,fit:0}))$('#'+k).onclick=()=>{scale=v?Math.min(180,Math.max(25,parseInt($('#fit').textContent)+v)):0;zoom();pageNumber()}
 $('#full').onclick=()=>{document.body.classList.toggle('focus');scale=0;zoom()}
-window.onresize=()=>{zoom();pageNumber()}
+// Width belongs to the workspace, never to the exported resume or its JSON.
+function enableSplitter(){
+ const handle=$('#splitter'),key='jianxu.editorWidth'
+ const min=300,maximum=()=>Math.max(min,document.documentElement.clientWidth-480)
+ let preferred=null,drag=null
+ try{preferred=Number(localStorage.getItem(key))||null}
+ catch(error){notify('无法读取编辑栏宽度 · '+error.name)}
+ function apply(){
+   const width=Math.round(Math.max(min,Math.min(maximum(),preferred??Math.min(424,Math.max(340,innerWidth*.28)))))
+   document.documentElement.style.setProperty('--side',width+'px')
+   handle.setAttribute('aria-valuemin',min)
+   handle.setAttribute('aria-valuemax',maximum())
+   handle.setAttribute('aria-valuenow',width)
+   handle.setAttribute('aria-valuetext',width+' 像素')
+   zoom();pageNumber()
+ }
+ function save(){
+   try{if(preferred===null)localStorage.removeItem(key);else localStorage.setItem(key,handle.getAttribute('aria-valuenow'))}
+   catch(error){notify('无法保存编辑栏宽度 · '+error.name)}
+ }
+ handle.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   handle.setPointerCapture(e.pointerId)
+   drag={id:e.pointerId,x:e.clientX,width:panel.offsetWidth}
+   handle.classList.add('dragging')
+ }
+ handle.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return
+   preferred=Math.max(min,Math.min(maximum(),drag.width+e.clientX-drag.x));apply()
+ }
+ handle.onlostpointercapture=e=>{
+   if(drag?.id!==e.pointerId)return
+   drag=null;handle.classList.remove('dragging');save()
+ }
+ handle.ondblclick=()=>{preferred=null;apply();save()}
+ handle.onkeydown=e=>{
+   const step=e.shiftKey?40:10
+   const widths={ArrowLeft:panel.offsetWidth-step,ArrowRight:panel.offsetWidth+step,Home:min,End:maximum(),Enter:null}
+   if(!Object.hasOwn(widths,e.key))return
+   e.preventDefault()
+   preferred=widths[e.key];apply();save()
+ }
+ window.addEventListener('resize',apply)
+ apply()
+}
 
 const tabs=['内容编辑','简历模板','排版设置','AI 整理','JD 微调','独立配色']
 function field(label,path,val,wide=false,multi=false){
@@ -235,6 +279,10 @@ const navButtons=[0,1,5,2,3,4].map(i=>{
  $('nav').append(button)
  return button
 })
+const authorButton=document.createElement('button')
+authorButton.id='author'
+authorButton.innerHTML=icon('mail')+'联系作者'
+$('nav').append(authorButton)
 function editor(){
  const scroll=panel.scrollTop
  for(const button of navButtons){
@@ -265,7 +313,14 @@ function editor(){
  panel.scrollTop=scroll
 }
 function switchTab(i,n=0){tab=i;opened=n;last='';editor();panel.scrollTop=0}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(+b.dataset.tab)}
+$('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)switchTab(+b.dataset.tab)}
+authorButton.onclick=()=>modal(`
+ <section class="author-card">
+  <h2>联系作者</h2>
+  <p>欢迎反馈简序 JianxuCV 的使用问题和建议。</p>
+  <a href="https://x.com/Sundayai_" target="_blank" rel="noopener noreferrer"><b>X</b>@Sundayai_</a>
+  <a href="mailto:sunday.xu@ttcadvisory.com" target="_blank" rel="noopener noreferrer"><b>邮箱</b>sunday.xu@ttcadvisory.com</a>
+ </section>`)
 pages.onclick=e=>{
  const el=e.target.closest('[data-id]');if(!el)return
  if(document.body.classList.contains('focus'))$('#full').click()
@@ -379,3 +434,4 @@ $('#export').onclick=()=>{
  window.print();document.title=title;notify('保存 PDF 时请选择 A4、无边距、缩放 100%')
 }
 refresh()
+enableSplitter()

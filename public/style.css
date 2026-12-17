@@ -17,9 +17,23 @@ i{height:20px;border-left:1px solid #dfe4ed;margin:0 12px}
 small{color:#8993a6;font-size:12px;gap:5px}
 #export{margin-left:12px}
 .space{flex:1}
-main{display:grid;grid-template-columns:84px var(--side) 1fr;height:calc(100dvh - 68px)}
+main{display:grid;grid-template-columns:84px var(--side) 10px minmax(0,1fr);height:calc(100dvh - 68px)}
 nav,aside{border-right:1px solid var(--line);overflow:auto;background:white;scrollbar-width:thin;scrollbar-color:#dde2ec transparent}
-nav{padding:20px 9px}
+nav{padding:20px 9px;display:flex;flex-direction:column}
+nav>*{flex-shrink:0}
+nav #author{margin-top:auto;font-size:12px;padding:4px 0}
+dialog:has(.author-card){width:min(430px,94vw)}
+.author-card a{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;text-decoration:none;color:#264cbd;padding:14px 0;border-top:1px solid var(--line)}
+.author-card b{flex:none;width:42px;color:#42516c}
+.author-card a:hover{text-decoration:underline}
+#splitter{cursor:col-resize;touch-action:none;user-select:none;position:relative;background:#eff2f7;outline:none}
+#splitter:before{content:'';position:absolute;inset:0 4px;background:#d8dfe9}
+#splitter:after{content:'';position:absolute;top:calc(50% - 23px);left:3px;width:4px;height:46px;background:#98a6bf;border-radius:4px}
+#splitter:is(:hover,:focus-visible,.dragging):after{background:var(--blue)}
+#splitter:focus-visible:after{box-shadow:0 0 0 3px #bdcfff}
+#splitter.dragging:before{background:#92aff8}
+body:has(.dragging){user-select:none;cursor:col-resize}
+.focus #splitter{display:none}
 nav button{width:100%;flex-direction:column;font-size:12px;height:66px;margin-bottom:7px;gap:6px}
 nav .ico{width:22px;height:22px}
 nav hr{border:none;border-top:1px solid var(--line);margin:17px 9px}
@@ -84,9 +98,15 @@ input:focus,textarea:focus,select:focus{border-color:#7797ff;background:white;bo
 .contact{flex-wrap:wrap;gap:5px 19px;font-size:9.5pt;color:#45556c;padding:11px 0 15px;border-bottom:2px solid var(--accent)}
 .contact .ico,.heading .ico{color:var(--accent);width:1.05em;height:1.05em;margin-right:5px;vertical-align:-.14em}
 .heading{color:var(--accent);border-bottom:1px solid #dce3ee;padding:14px 0 5px;margin-bottom:5px;gap:3px;letter-spacing:1px}
-.entry{margin-top:7px;padding:4px 8px;background:var(--tint);border-radius:5px;display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:2%;color:#1b2a40}
+.entry{margin-top:7px;padding:4px 8px;background:var(--tint);border-radius:5px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,1fr);align-items:baseline;text-align:left;color:#1b2a40}
 .entry span{color:var(--accent);font-size:.92em}
-.entry time{color:#566279;font:normal 10pt Georgia}
+.entry time{color:#566279;font:normal 10pt "Times New Roman",serif;text-align:right}
+.entry>div{padding-right:8px}
+/* Keep the date cell at 1/11. A range may use the reserved end of the middle cell. */
+.paper .entry:has(>time:not(:empty))>span{padding-right:calc(25% + 8px)}
+.entry time bdi{display:block;width:max-content;max-width:225%;margin-left:auto;overflow-wrap:anywhere;text-wrap:balance}
+.entry time{display:flex;justify-content:flex-end}
+.entry time bdi{flex:none}
 .copy{white-space:pre-wrap;margin-top:3px}
 .bullet{padding-left:16px;position:relative}
 .bullet:before{content:"";position:absolute;left:3px;top:.69em;width:4px;height:4px;border-radius:50%;background:var(--accent)}
@@ -103,7 +123,7 @@ mark{background:#faf0cd;color:inherit;border-radius:3px}
 .t3 .target,.t3 .target small{text-align:center;justify-content:center;display:inline}
 .t3 .contact{justify-content:center}
 .t3 .heading{border:0;padding:0 9px;margin-top:14px;border-left:4px solid currentColor}
-#zoom{position:fixed;bottom:22px;left:calc(50% + 42px + var(--side)/2);transform:translateX(-50%);padding:5px 14px;background:white;border:1px solid var(--line);box-shadow:0 4px 20px #16264b1a;border-radius:12px;font:13px Arial;gap:4px}
+#zoom{position:fixed;bottom:22px;left:calc(50% + 47px + var(--side)/2);transform:translateX(-50%);padding:5px 14px;background:white;border:1px solid var(--line);box-shadow:0 4px 20px #16264b1a;border-radius:12px;font:13px Arial;gap:4px}
 #zoom i{margin:0 6px}
 #zoom button{padding:7px;font-size:16px}
 #zoom #fit{font-size:13px}
@@ -125,12 +145,13 @@ dialog button:not(form button),aside>.primary,aside>.soft{margin-top:12px;width:
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 inherit;background:#f6f8fc;padding:10px;max-height:47vh;overflow:auto}
 @media(max-width:850px){
 header{padding:0 8px;height:58px;gap:0}.brand{font-size:0;gap:0}.brand span{display:none}.brand img{width:31px;height:31px}header i,#saved,#config span:last-child{display:none}#export{padding:9px;margin-left:0}
+#splitter{display:none}
 main{grid-template-columns:64px 1fr;height:calc(100dvh - 58px)}nav{padding:10px 3px}aside{padding:16px 10px}body:not(.focus) #canvas{position:absolute;left:-9999px;width:100vw}#zoom{left:50%}body:not(.focus) #zoom>:not(#full){display:none}body:not(.focus) #full:after{content:"预览简历";font-size:13px}
 }
 @page{size:A4;margin:0}
 @media print{
 *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-header,nav,aside,#zoom,dialog,#toast{display:none!important}
+header,nav,aside,#splitter,#zoom,dialog,#toast{display:none!important}
 main,#canvas,#pages{display:block!important;position:static!important;height:auto!important;overflow:visible!important;padding:0!important;background:white!important;zoom:1!important;width:210mm!important}
 .paper{box-shadow:none;margin:0;break-after:page}.paper:last-child{break-after:auto}.paper>*{outline:none!important}
 }.paper{position:relative}pre{font:13px/1.7 "Microsoft YaHei"}

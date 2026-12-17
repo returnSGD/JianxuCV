@@ -33,7 +33,20 @@ internal static class Program
                 core.AddWebResourceRequestedFilter(Origin + "*", CoreWebView2WebResourceContext.All);
                 core.WebResourceRequested += (_, e) => Serve(env, e);
                 core.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith(Origin, StringComparison.OrdinalIgnoreCase);
-                core.NewWindowRequested += (_, e) => e.Handled = true;
+                core.NewWindowRequested += (_, e) =>
+                {
+                    e.Handled = true;
+                    if (!e.IsUserInitiated || e.Uri is not ("https://x.com/Sundayai_" or "mailto:sunday.xu@ttcadvisory.com"))
+                        return;
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri) { UseShellExecute = true });
+                    }
+                    catch (System.ComponentModel.Win32Exception)
+                    {
+                        MessageBox.Show("无法打开默认程序，请复制地址。\n" + e.Uri, Title);
+                    }
+                };
                 core.Settings.IsPasswordAutosaveEnabled = false;
                 core.Settings.IsGeneralAutofillEnabled = false;
                 var ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

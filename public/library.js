@@ -58,7 +58,15 @@ const catalog=[
  ['石油蓝与焦绿',15,'本地','native classic'],
  ['石油蓝与可可棕',16,'本地','native classic'],
  ['石油蓝与铜棕',17,'本地','native classic'],
- ['石油蓝与枣红',18,'本地','native classic']
+ ['石油蓝与枣红',18,'本地','native classic'],
+ ['极光',11,'单栏','aurora'],
+ ['笺谱',6,'单栏','folio serif'],
+ ['松间',8,'双栏','split grove'],
+ ['潮汐',7,'时间轴','tide'],
+ ['墨线',2,'单栏','ledger serif'],
+ ['蓝图侧记',4,'双栏','split columnnote'],
+ ['朱笺',9,'单栏','vermilion serif'],
+ ['巡迹',10,'时间轴','trail']
 ].map(([label,palette,group,layout=''])=>({label,palette,group,layout}))
 const templates=catalog.map(x=>x.label)
 function defaults(t){
@@ -101,19 +109,21 @@ function contrastNote(c){
  return '<div class="contrast '+(r<4.5?'low':'')+'">'+(r<4.5?'建议拉开色差 · ':'色差参考 · ')+labels[a]+' / '+labels[b]+' '+r.toFixed(2)+':1</div>'
 }
 
+const indexedTemplates=catalog.map((item,id)=>({...item,id}))
+const featured=indexedTemplates.filter(t=>!['本地','原版'].includes(t.group))
+const latest=featured.slice(-8)
 let filter='精选',colorView='方案'
 function segments(items,active,action){
  return '<div class="segments">'+items.map(v=>btn(action+':'+v,v,v===active?'selected':'')).join('')+'</div>'
 }
 function templatePanel(){
  const current=catalog[state.t]
+ const ordered=[...latest,...featured.slice(0,-latest.length)]
+ const choices=filter==='精选'?ordered:filter==='新增'?latest:indexedTemplates.filter(t=>t.group===filter)
  return '<div class="row current"><b>'+current.label+'</b>'+btn('colorview:方案','调整配色 →')+'</div>'+
- segments(['精选','单栏','双栏','时间轴','本地','原版'],filter,'filter')+
- '<p class="helper">精选含 20 套新模板。本地收录 9 套。'+(state.palette!=null?'已保留独立配色。':'当前配色随模板变化。')+'</p>'+
- '<div class="cards">'+catalog.map((t,i)=>{
- if(filter==='精选'?i<4||i>23:t.group!==filter)return ''
- return btn('template:'+i,'<div class="mini" data-id="'+i+'"></div><span>'+t.label+'</span>',i===state.t?'active':'')
- }).join('')+'</div>'
+ segments(['精选','新增','单栏','双栏','时间轴','本地','原版'],filter,'filter')+
+ '<p class="helper">共 '+catalog.length+' 套模板，当前显示 '+choices.length+' 套。'+(state.palette!=null?'已保留独立配色。':'当前配色随模板变化。')+'</p>'+
+ '<div class="cards">'+choices.map(({id,label})=>btn('template:'+id,'<div class="mini" data-id="'+id+'"></div><span>'+label+'</span>',id===state.t?'active':'')).join('')+'</div>'
 }
 function colorPanel(){
  const c=colorsFor(state.t,state)
