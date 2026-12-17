@@ -66,7 +66,7 @@ function saved(){
  try{localStorage.setItem(storage,JSON.stringify(state));$('#saved').innerHTML=icon('ok')+'已保存到本地'}
  catch(e){$('#saved').textContent='未保存 · '+e.name}
 }
-try{const v=JSON.parse(localStorage.getItem(storage));if(v){validate(v.d);validatePalette(v);state=v;$('#saved').innerHTML=icon('ok')+'已恢复本地草稿'}else state=structuredClone(state)}
+try{const v=JSON.parse(localStorage.getItem(storage));if(v){validate(v.d);validatePalette(v);validateLayout(v);state=v;$('#saved').innerHTML=icon('ok')+'已恢复本地草稿'}else state=structuredClone(state)}
 catch(e){notify(e.message);state=structuredClone(initial(sample))}
 function change(fn,key=''){
  if(!key||key!==last){undo.push(structuredClone(state));if(undo.length>60)undo.shift()}
@@ -98,7 +98,7 @@ function blocks(d,styles=state.styles){
  items.forEach(x=>{
  if(x.title||x.role||x.date)add(n+1,'entry '+(k==='edu'?'edu':'c'+(/开源/.test(title)?3:/实验室|科研/.test(x.title+x.role)||/^(研究|科研|实验室)/.test(title)?1:k==='project'?2:0)),'<div>'+esc(x.title)+'</div><span>'+esc(x.role)+'</span><time>'+(x.date?'<bdi>'+esc(x.date)+'</bdi>':'')+'</time>',2,!!x.body.trim())
  const lines=x.body.split('\n').filter(v=>v.trim())
- lines.forEach(v=>add(n+1,'copy'+(lines.length>1?' bullet':''),rich(v),3,false,v))
+ lines.forEach(v=>add(n+1,'copy'+(lines.length>1?' bullet':''),rich(state.layout?.metrics?highlightMetrics(v):v),3,false,v))
  })
  })
  return out
@@ -107,7 +107,12 @@ function paper(t,config=state){
  const el=document.createElement('article')
  el.className='paper t'+t+' '+catalog[t].layout
  el.classList.toggle('roman',config.roman===true)
- paint(el,colorsFor(t,config))
+ const layout=config.layout||{}
+ if(layout.density===0)el.classList.add('dense')
+ if(layout.density===2)el.classList.add('airy')
+ if(layout.fit)el.classList.add('fit-one')
+ const colors=colorsFor(t,config)
+ paint(el,layout.mono?paperColors(colors):colors)
  return el
 }
 function mount(p,b,styles=state.styles){
@@ -133,17 +138,17 @@ function columns(page,paired){
 function render(){
  pages.replaceChildren();pages.style.zoom=1
  const first=paper(state.t);pages.append(first)
- const [left,right]=flows(state.d,state.t,state.styles)
+ const [left,right]=flows(displayDraft(state.d,state.layout),state.t,state.styles)
  const [main,other]=columns(first,right.length)
- paginate(main,left)
- if(other)paginate(other,right)
+ layoutFlow(main,left)
+ if(other)layoutFlow(other,right)
  zoom();pageNumber()
 }
-function paginate(p,list){
- let limit=p.clientHeight-parseFloat(getComputedStyle(p).paddingBottom)-2
+function paginate(p,list,cap=Infinity){
+ let limit=Math.min(cap,p.clientHeight-parseFloat(getComputedStyle(p).paddingBottom)-2)
  function next(){
  p=paper(state.t);columns(p,false);pages.append(p)
- limit=p.clientHeight-parseFloat(getComputedStyle(p).paddingBottom)-2
+ limit=Math.min(cap,p.clientHeight-parseFloat(getComputedStyle(p).paddingBottom)-2)
  }
  const fits=el=>el.offsetTop+el.offsetHeight<=limit
  for(let i=0;i<list.length;i++){
@@ -286,7 +291,7 @@ function quickType(action,direction){
 }
 function typography(){
  const roman=state.roman===true
- return '<button type="button" class="roman-toggle soft" data-act="roman" aria-pressed="'+roman+'"><span>西文与数字使用新罗马<small>Times New Roman</small></span><b aria-hidden="true">'+(roman?'已开启':'开启')+'</b></button>'+
+ return layoutTools()+'<button type="button" class="roman-toggle soft" data-act="roman" aria-pressed="'+roman+'"><span>西文与数字使用新罗马<small>Times New Roman</small></span><b aria-hidden="true">'+(roman?'已开启':'开启')+'</b></button>'+
  '<div class="type-tools">'+typeRanges(1).map(([key,title,,,step])=>
  btn('quick:'+key+':-1',title+' −'+step,'soft')+btn('quick:'+key+':1',title+' +'+step,'soft')).join('')+
  btn('quick:font','统一为正文字体','soft')+btn('quick:bold','两级标题加粗','soft')+'</div>'+levels.map((name,i)=>{
@@ -326,7 +331,7 @@ function editor(){
  '<p>'+(tab===3?'粘贴简历原文或零散经历，自动整理为可编辑的模块和条目。确认应用后替换当前简历。':'根据岗位要求突出已有经历，压缩弱相关内容。请逐项核实改动及删减。')+'</p><textarea rows="15" id="source" placeholder="'+(tab===3?'在这里粘贴个人资料、教育、工作与项目经历…':'在这里粘贴岗位职责、任职要求…')+'">'+esc(tab===3?raw:jd)+'</textarea><p>点击后将向所配置的模型发送'+(tab===3?'上方原文':'岗位描述与当前简历全文')+'，请确认服务可信并移除敏感信息。</p>'+btn('run',icon('ai')+'生成修改预览','primary')+btn('config','模型设置','soft'))
  miniObserver.disconnect()
  if(tab===1){
- const d=state.d.sections.length?state.d:sample
+ const d=state.d.sections.length?displayDraft(state.d,state.layout):sample
  panel.querySelectorAll('.mini').forEach(el=>{
  const i=Number(el.dataset.id),styles=defaults(i)
  const p=paper(i);el.append(p)
@@ -361,6 +366,7 @@ const get=path=>path.split('.').reduce((x,k)=>x[k],state.d)
 panel.oninput=e=>{
  const el=e.target,{path,style}=el.dataset
  if(el.dataset.hex||el.dataset.color){editColor(el);return}
+ if(el.id==='maskWords')return change(()=>setLayout({words:el.value}),'maskWords')
  if(el.id==='source'){
    if(tab===3)raw=el.value;else jd=el.value
    saveInputs()
@@ -378,6 +384,7 @@ panel.oninput=e=>{
 }
 panel.onchange=e=>{
  last=''
+ if(e.target.id==='dateFormat')return change(()=>setLayout({date:Number(e.target.value)}))
  const k=e.target.dataset.hex
  if(k)e.target.value=colorsFor(state.t,state)[k].toUpperCase()
 }
@@ -395,22 +402,24 @@ panel.onclick=e=>{
  change(()=>{const x=list.splice(+n,1)[0];if(a!=='close')list.splice(j,0,x)})
  }
  if(a==='template')canvas.scrollTop=0
+ if(a==='layout')layoutAction(p)
+ if(a==='density')applyDensity(Number(p))
  if(a==='quick')quickType(p,Number(n))
  if(a==='roman')change(()=>state.roman=state.roman!==true)
- if(a==='template'||a==='reset')change(()=>{if(a==='reset')delete state.roman;if(p)state.t=+p;state.styles=defaults(state.t)})
+ if(a==='template'||a==='reset')restoreTypography(p)
  if(a==='config')settings()
  if(a==='run')generate(b)
 }
 function modal(html){$('#modal').innerHTML=html;if(!dialog.open)dialog.showModal()}
 $('#file').onclick=()=>{
- modal('<h2>我的简历</h2><p>本浏览器自动保存一份草稿。清理浏览器数据前，请先备份。</p>'+btn('backup','下载简历备份 JSON','primary')+btn('load','从备份恢复','soft')+'<input type="file" hidden style="display:none" accept=".json">'+btn('demo','恢复示例简历')+btn('clear','新建空白简历'))
+ modal('<h2>我的简历</h2><p>本浏览器自动保存一份草稿。清理浏览器数据前，请先备份。</p>'+btn('backup',state.layout?.mask?'下载含未脱敏原文的 JSON 备份':'下载简历备份 JSON','primary')+btn('load','从备份恢复','soft')+'<input type="file" hidden style="display:none" accept=".json">'+btn('demo','恢复示例简历')+btn('clear','新建空白简历'))
  const file=$('dialog input[type=file]')
  $('[data-act=backup]').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='简序-JianxuCV-备份.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  $('[data-act=load]').onclick=()=>file.click()
  file.onchange=async()=>{try{
- const v=JSON.parse(await file.files[0].text());validate(v.d);validatePalette(v)
+ const v=JSON.parse(await file.files[0].text());validate(v.d);validatePalette(v);validateLayout(v)
  if(!Array.isArray(v.styles)||v.styles.length!==4||!v.styles.every((x,i)=>Number.isInteger(x.font)&&fonts[x.font]&&typeof x.bold==='boolean'&&typeRanges(i).every(([key,,min,max])=>Number.isFinite(x[key])&&x[key]>=min&&x[key]<=max)))throw Error('排版数据无效')
  dialog.close();change(()=>state=v);switchTab(0)
  }catch(e){alert(e.message)}}
@@ -455,7 +464,7 @@ async function generate(button){
 }
 $('#export').onclick=()=>{
  if(!describe(state.d).trim()){notify('请先填写简历');return}
- const title=document.title;document.title=(state.d.info[0]||'我的')+'-简历'
+ const title=document.title;document.title=(state.layout?.mask?'脱敏':state.d.info[0]||'我的')+'-简历'
  window.print();document.title=title;notify('保存 PDF 时请选择 A4、无边距、缩放 100%')
 }
 refresh(true,false)
